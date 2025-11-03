@@ -1,0 +1,700 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda del Aficionado | Resultados, Calendario, Clasificación, Historias</title>
+  <meta name="description" content="Resultados y horarios de fútbol, clasificación, estadísticas rápidas y una página avanzada de predicciones. Incluye historias y noticias de Primera División." />
+  <link rel="icon" href="/favicon.ico" />
+  
+  <style>
+    :root{
+      --bg:#0b1020; --card:#10162a; --muted:#8ea0c7; --text:#e6eefc; --accent:#46d3ff; --ok:#29d391; --warn:#ffcf5a; --bad:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0f1430);color:var(--text)}
+    a{color:var(--accent);text-decoration:none}
+    .wrap{max-width:1150px;margin:auto;padding:0 16px}
+    header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.75);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand img{width:28px;height:28px;border-radius:6px}
+    .menu{display:flex;gap:16px;align-items:center}
+    .cta{background:var(--accent);color:#08121f;padding:10px 14px;border-radius:12px;font-weight:700}
+
+    .hero{padding:28px 0 6px}
+    .hero h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,36px)}
+    .hero p{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin:18px 0}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:4px 0 14px;font-size:20px}
+
+    input,select,button{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1226;color:var(--text)}
+    button{cursor:pointer}
+
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    thead th{font-size:12px;color:var(--muted);text-align:left;padding:0 10px}
+    tbody tr{background:#0b1226;border:1px solid rgba(255,255,255,.06)}
+    tbody td{padding:12px 10px}
+    tbody tr td:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}
+    tbody tr td:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+    .badge{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#cfe3ff;background:#0f1a33}
+
+    .stories{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    @media (max-width:980px){.stories{grid-template-columns:1fr}}
+    .story{display:flex;gap:12px}
+    .story img{width:110px;height:80px;object-fit:cover;border-radius:14px}
+    .story h3{margin:0;font-size:16px}
+    .story p{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+    footer{border-top:1px solid rgba(255,255,255,.06);margin-top:30px}
+    footer .wrap{padding:18px 16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+
+    .tabs a{opacity:.8}
+    .tabs a.active{opacity:1;text-decoration:underline;text-underline-offset:6px}
+
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+    .kpi{background:#0b1226;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px}
+    .kpi b{font-size:18px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="#inicio"><img src="logo.png" alt="Logo"/><b>Agenda del Aficionado</b></a>
+        <div class="menu tabs">
+          <a href="#inicio" data-tab>Inicio</a>
+          <a href="#analitica" data-tab>Avanzada</a>
+          <a href="#historias" data-tab>Historias</a>
+          <a class="cta" href="#suscripcion">Suscríbete</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 id="pageTitle">Dashboard del aficionado</h1>
+      <p>Resultados, calendario, clasificación y stats rápidas + página avanzada con predicciones y una zona de historias.</p>
+    </section>
+
+    <!-- =============== PAGINA 1: INICIO =============== -->
+    <section id="view-inicio" style="display:none">
+      <div class="grid">
+        <section class="card">
+          <h2>Calendario y resultados</h2>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
+            <input type="date" id="fDesde"/>
+            <input type="date" id="fHasta"/>
+            <input type="text" id="fComp" placeholder="Competición (LaLiga, UCL…)"/>
+            <input type="text" id="fQ" placeholder="Equipo o palabra clave"/>
+            <input type="text" id="fFav" placeholder="Tu equipo favorito"/>
+          </div>
+          <table>
+            <thead><tr><th>Fecha</th><th>Partido</th><th>Comp.</th><th>TV</th><th>Enlaces</th></tr></thead>
+            <tbody id="agendaRows"></tbody>
+          </table>
+          <div id="agendaEmpty" style="display:none;color:var(--muted)">No hay partidos con esos filtros.</div>
+        </section>
+
+        <aside>
+          <div class="card">
+            <h2>Clasificación (top 10)</h2>
+            <table>
+              <thead><tr><th>#</th><th>Equipo</th><th>Pts</th><th>GF</th><th>GC</th></tr></thead>
+              <tbody id="tablaRows"></tbody>
+            </table>
+          </div>
+
+          <div class="card" id="suscripcion">
+            <h2>Newsletter</h2>
+            <p style="color:var(--muted)">Agenda del finde + historia exclusiva (gratis).</p>
+            <form action="#" onsubmit="alert('Simulado. Conecta Mailchimp o Substack.');return false;">
+              <input type="email" placeholder="tu@email.com" required style="margin-bottom:8px"/>
+              <button class="cta" style="width:100%;border:none;border-radius:12px">Suscribirme</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <section class="card">
+        <h2>Stats rápidas – <span id="favLabel">(elige tu equipo)</span></h2>
+        <div class="kpis" id="kpis"></div>
+      </section>
+    </section>
+
+    <!-- =============== PAGINA 2: AVANZADA =============== -->
+    <section id="view-analitica" style="display:none">
+      <div class="grid">
+        <section class="card">
+          <h2>Predicción de partido (simple)</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <input id="selLocal" placeholder="Equipo local"/>
+            <input id="selVisit" placeholder="Equipo visitante"/>
+            <button id="btnPred">Calcular</button>
+          </div>
+          <div id="predOut" style="color:var(--muted)">Selecciona dos equipos para ver probabilidades.</div>
+        </section>
+        <aside>
+          <div class="card">
+            <h2>Tendencias</h2>
+            <ul id="tendencias" style="margin:0;padding-left:18px;color:var(--muted)"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <section class="card">
+        <h2>Over/Under (estimación)</h2>
+        <div id="ouBox" style="color:var(--muted)">Añade datos o usa los de ejemplo para ver estimaciones de +1.5 / +2.5 goles.</div>
+      </section>
+    </section>
+
+    <!-- =============== PAGINA 3: HISTORIAS =============== -->
+    <section id="view-historias" style="display:none">
+      <section class="card">
+        <h2>Historias y noticias (Primera División)</h2>
+        <div class="stories" id="stories"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap"><div>© <span id="y"></span> Agenda del Aficionado</div><div><a href="#">Privacidad</a> · <a href="#">Cookies</a></div></div>
+  </footer>
+
+  <script>
+    // ======= CONFIG GENERAL =======
+    const TZ = 'Europe/Madrid';
+    const SHEET_CSV_URL = "PASTE_GOOGLE_SHEET_CSV_URL_HERE"; // calendario/resultados
+    const CLASIF_CSV_URL = "PASTE_STANDINGS_CSV_URL_HERE";  // columnas: pos, equipo, pts, gf, gc
+    const TEAMS_CSV_URL  = "PASTE_TEAMS_CSV_URL_HERE";       // columnas: equipo, fuerza, xg, xga, tiros, tiros_concedidos, goles, goles_contra
+
+    const HISTORIAS = [
+      {titulo:'El día que el Racing silenció Mestalla', resumen:'Una tarde de Copa que cambió la temporada.', imagen:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=800&auto=format&fit=crop', url:'#'},
+      {titulo:'Juveniles a seguir en Primera', resumen:'Cinco nombres que están explotando.', imagen:'https://images.unsplash.com/photo-1486286701208-1d58e9338013?q=80&w=800&auto=format&fit=crop', url:'#'},
+      {titulo:'Bloque medio estilo Marcelino', resumen:'Transiciones rápidas low cost.', imagen:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=800&auto=format&fit=crop', url:'#'}
+    ];
+
+    const $ = s=>document.querySelector(s);
+    const $$ = s=>Array.from(document.querySelectorAll(s));
+    const fmt = d=> new Intl.DateTimeFormat('es-ES',{dateStyle:'medium', timeStyle:'short', timeZone:TZ}).format(d);
+
+    function saveFav(v){ if(v) localStorage.setItem('favTeam', v.trim()); }
+    function getFav(){ return localStorage.getItem('favTeam')||''; }
+
+    // ======= SIMPLE ROUTER (hash) =======
+    const routes = {inicio:'view-inicio', analitica:'view-analitica', historias:'view-historias'};
+    function setRoute(){
+      const hash = location.hash.replace('#','')||'inicio';
+      const id = routes[hash]||routes.inicio;
+      Object.values(routes).forEach(v=> document.getElementById(v).style.display='none');
+      document.getElementById(id).style.display='block';
+      $$('#header .tabs a');
+      $$('.tabs a').forEach(a=> a.classList.toggle('active', a.getAttribute('href')==='#'+hash));
+      const titles={inicio:'Dashboard del aficionado', analitica:'Datos avanzados y predicciones', historias:'Historias y noticias'};
+      document.getElementById('pageTitle').textContent = titles[hash]||titles.inicio;
+    }
+    window.addEventListener('hashchange', setRoute);
+
+    // ======= CSV PARSER (sin dependencias) =======
+    function parseCSV(text){
+      const out=[]; let i=0, cur='', row=[], inQ=false; const push=()=>{row.push(cur); out.push(row); row=[]; cur='';};
+      while(i<text.length){
+        const c=text[i];
+        if(c==='"'){ if(inQ && text[i+1]==='"'){cur+='"'; i++;} else inQ=!inQ; }
+        else if(c===',' && !inQ){ row.push(cur); cur=''; }
+        else if((c==='
+'||c==='
+') && !inQ){ if(cur!==''||row.length){ push(); } }
+        else cur+=c; i++;
+      }
+      if(cur!==''||row.length){ push(); }
+      return out.filter(r=>r.length>1);
+    }
+    const toObj=(h,r)=>{const o={}; h.forEach((k,i)=>o[k.trim().toLowerCase()]=(r[i]||'').trim()); return o;};
+
+    // ======= CARGA AGENDA =======
+    async function loadAgenda(){
+      const rowsEl = $('#agendaRows');
+      rowsEl.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Cargando…</td></tr>';
+      let data=[];
+      try{
+        if(!SHEET_CSV_URL || SHEET_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no configurado');
+        const res = await fetch(SHEET_CSV_URL); const csv = await res.text();
+        const rows = parseCSV(csv); const headers = rows.shift().map(x=>x.toLowerCase());
+        data = rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data = [
+          {fecha_iso:'2025-11-07 21:00', competicion:'LaLiga', local:'Valencia', visitante:'Racing', tv:'Movistar', enlace:'#'},
+          {fecha_iso:'2025-11-08 18:30', competicion:'Primera RFEF', local:'Córdoba', visitante:'Castellón', tv:'FEFtv', enlace:'#'},
+          {fecha_iso:'2025-11-09 20:00', competicion:'UCL', local:'Real Sociedad', visitante:'Benfica', tv:'Movistar', enlace:'#'}
+        ];
+      }
+      renderAgenda(data);
+    }
+
+    function renderAgenda(data){
+      const fav = $('#fFav').value.trim(); if(fav) saveFav(fav);
+      const q=$('#fQ').value.trim().toLowerCase(); const comp=$('#fComp').value.trim().toLowerCase();
+      const d1=$('#fDesde').value? new Date($('#fDesde').value+'T00:00:00'):null;
+      const d2=$('#fHasta').value? new Date($('#fHasta').value+'T23:59:59'):null;
+      let items=data.map(d=>({...d, fecha:new Date(d.fecha_iso.replace(' ','T')+':00')})).filter(x=>!isNaN(x.fecha)).sort((a,b)=>a.fecha-b.fecha);
+      items=items.filter(it=> (q? (it.local.toLowerCase().includes(q)||it.visitante.toLowerCase().includes(q)) : true)
+        && (comp? it.competicion.toLowerCase().includes(comp):true)
+        && (d1? it.fecha>=d1:true) && (d2? it.fecha<=d2:true));
+      const tbody=$('#agendaRows'); tbody.innerHTML='';
+      if(!items.length){ $('#agendaEmpty').style.display='block'; return;} $('#agendaEmpty').style.display='none';
+      for(const it of items){
+        const tr=document.createElement('tr');
+        const favTeam=getFav(); const isFav=favTeam && (it.local.toLowerCase().includes(favTeam.toLowerCase())||it.visitante.toLowerCase().includes(favTeam.toLowerCase()));
+        if(isFav) tr.style.borderLeft='2px solid var(--accent)';
+        tr.innerHTML = `<td>${fmt(it.fecha)}</td><td><b>${it.local}</b> vs <b>${it.visitante}</b></td><td><span class="badge">${it.competicion}</span></td><td>${it.tv||'-'}</td><td>${it.enlace?`<a href="${it.enlace}" rel="sponsored noopener" target="_blank">Streaming</a>`:''}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // ======= CLASIFICACION =======
+    async function loadTabla(){
+      const el=$('#tablaRows'); el.innerHTML='<tr><td colspan="5" style="color:var(--muted)">Cargando…</td></tr>';
+      let rows=[], headers=[];
+      try{
+        if(!CLASIF_CSV_URL || CLASIF_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no cfg');
+        const res=await fetch(CLASIF_CSV_URL); const csv=await res.text();
+        rows=parseCSV(csv); headers=rows.shift().map(x=>x.toLowerCase());
+      }catch(e){
+        rows=[[1,'Real Madrid',30,25,8],[2,'Girona',28,23,12],[3,'Barcelona',26,22,11],[4,'Athletic',24,18,10],[5,'Atlético',22,17,9]].map(r=>['pos','equipo','pts','gf','gc'].map((_,i)=>r[i].toString()));
+        headers=['pos','equipo','pts','gf','gc'];
+      }
+      const data=rows.map(r=>toObj(headers,r)).slice(0,10);
+      el.innerHTML='';
+      data.forEach(d=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${d.pos}</td><td>${d.equipo}</td><td><b>${d.pts}</b></td><td>${d.gf}</td><td>${d.gc}</td>`; el.appendChild(tr); });
+    }
+
+    // ======= STATS RAPIDAS =======
+    async function loadTeamStats(){
+      const fav = getFav(); $('#favLabel').textContent = fav? fav : '(elige tu equipo)';
+      let data=[]; let headers=[];
+      try{
+        if(!TEAMS_CSV_URL || TEAMS_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no cfg');
+        const res=await fetch(TEAMS_CSV_URL); const csv=await res.text(); const rows=parseCSV(csv); headers=rows.shift().map(x=>x.toLowerCase()); data=rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data=[
+          {equipo:'Valencia', fuerza:'62', xg:'1.35', xga:'1.22', tiros:'11.0', tiros_concedidos:'12.3', goles:'1.2', goles_contra:'1.1'},
+          {equipo:'Racing', fuerza:'58', xg:'1.20', xga:'1.30', tiros:'10.1', tiros_concedidos:'13.0', goles:'1.1', goles_contra:'1.3'},
+          {equipo:'Real Madrid', fuerza:'85', xg:'2.00', xga:'0.85', tiros:'17.5', tiros_concedidos:'8.9', goles:'2.3', goles_contra:'0.8'}
+        ];
+      }
+      const team = fav? (data.find(d=>d.equipo.toLowerCase().includes(fav.toLowerCase()))||data[0]) : data[0];
+      const kpis=[
+        {t:'Fuerza (0-100)', v:team.fuerza},
+        {t:'xG a favor', v:team.xg},
+        {t:'xG en contra', v:team.xga},
+        {t:'Tiros / Tiros recibidos', v:`${team.tiros} / ${team.tiros_concedidos}`}
+      ];
+      const box=$('#kpis'); box.innerHTML='';
+      kpis.forEach(k=>{ const div=document.createElement('div'); div.className='kpi'; div.innerHTML=`<div>${k.t}</div><b>${k.v}</b>`; box.appendChild(div); });
+    }
+
+    // ======= AVANZADA: PREDICCION SIMPLE =======
+    function elo2prob(f1,f2){ // conversión simple de fuerza a prob
+      const e1 = 1/(1+Math.pow(10,((f2-f1)/30))); // 30 como factor ad hoc
+      const e2 = 1-e1; const draw = 0.22; // empate fijo aproximado
+      return {loc:(1-draw)*e1, emp:draw, vis:(1-draw)*e2};
+    }
+
+    async function predict(){
+      const l=$('#selLocal').value.trim(); const v=$('#selVisit').value.trim(); if(!l||!v){ $('#predOut').textContent='Escribe ambos equipos.'; return; }
+      let data=[]; try{
+        if(!TEAMS_CSV_URL || TEAMS_CSV_URL.startsWith('PASTE_')) throw new Error('no cfg');
+        const res=await fetch(TEAMS_CSV_URL); const csv=await res.text(); const rows=parseCSV(csv); const headers=rows.shift().map(x=>x.toLowerCase()); data=rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data=[{equipo:'Valencia', fuerza:'62'},{equipo:'Racing', fuerza:'58'},{equipo:'Real Madrid', fuerza:'85'},{equipo:'Barcelona', fuerza:'82'}];
+      }
+      const f1=(data.find(x=>x.equipo.toLowerCase().includes(l.toLowerCase()))||{fuerza:60}).fuerza;
+      const f2=(data.find(x=>x.equipo.toLowerCase().includes(v.toLowerCase()))||{fuerza:60}).fuerza;
+      const {loc,emp,vis}=elo2prob(+f1,+f2);
+      $('#predOut').innerHTML = `<b>${l}</b> vs <b>${v}</b><br/>Victoria local: ${(loc*100).toFixed(1)}% · Empate: ${(emp*100).toFixed(1)}% · Victoria visitante: ${(vis*100).toFixed(1)}%`;
+      $('#ouBox').textContent = `Estimación orientativa: +1.5 goles ${( (0.65)*100 ).toFixed(0)}% · +2.5 goles ${( (0.52)*100 ).toFixed(0)}% (ajusta con tus datos).`;
+    }
+
+    // ======= HISTORIAS =======
+    function renderHistorias(){
+      const box=$('#stories'); box.innerHTML='';
+      HISTORIAS.forEach(h=>{ const a=document.createElement('a'); a.className='story'; a.href=h.url; a.innerHTML=`<img loading="lazy" src="${h.imagen}" alt="${h.titulo}"/><div><h3>${h.titulo}</h3><p>${h.resumen}</p></div>`; box.appendChild(a); });
+    }
+
+    // Listeners
+    ['fDesde','fHasta','fComp','fQ','fFav'].forEach(id=>{
+      document.addEventListener('input', (e)=>{ if(e.target.id===id){ if(id==='fFav') saveFav($('#fFav').value); loadAgenda(); loadTeamStats(); }});
+    });
+    $('#btnPred')?.addEventListener('click', predict);
+
+    // Init
+    (function(){
+      document.getElementById('y').textContent = new Date().getFullYear();
+      const fav=getFav(); if(fav) $('#fFav') && ($('#fFav').value=fav);
+      setRoute();
+      loadAgenda();
+      loadTabla();
+      loadTeamStats();
+      renderHistorias();
+    })();
+  </script>
+</body>
+</html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Agenda del Aficionado | Resultados, Calendario, Clasificación, Historias</title>
+  <meta name="description" content="Resultados y horarios de fútbol, clasificación, estadísticas rápidas y una página avanzada de predicciones. Incluye historias y noticias de Primera División." />
+  <link rel="icon" href="/favicon.ico" />
+  
+  <style>
+    :root{
+      --bg:#0b1020; --card:#10162a; --muted:#8ea0c7; --text:#e6eefc; --accent:#46d3ff; --ok:#29d391; --warn:#ffcf5a; --bad:#ff6b6b;
+    }
+    *{box-sizing:border-box}
+    body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Inter,Arial,sans-serif;background:linear-gradient(180deg,#0b1020,#0f1430);color:var(--text)}
+    a{color:var(--accent);text-decoration:none}
+    .wrap{max-width:1150px;margin:auto;padding:0 16px}
+    header{position:sticky;top:0;z-index:50;background:rgba(11,16,32,.75);backdrop-filter:saturate(140%) blur(10px);border-bottom:1px solid rgba(255,255,255,.06)}
+    nav{display:flex;align-items:center;justify-content:space-between;height:64px}
+    .brand{display:flex;gap:10px;align-items:center}
+    .brand img{width:28px;height:28px;border-radius:6px}
+    .menu{display:flex;gap:16px;align-items:center}
+    .cta{background:var(--accent);color:#08121f;padding:10px 14px;border-radius:12px;font-weight:700}
+
+    .hero{padding:28px 0 6px}
+    .hero h1{margin:0 0 8px;font-size:clamp(24px,3.2vw,36px)}
+    .hero p{margin:0;color:var(--muted)}
+
+    .grid{display:grid;grid-template-columns:2fr 1fr;gap:18px;margin:18px 0}
+    @media (max-width:980px){.grid{grid-template-columns:1fr}}
+
+    .card{background:var(--card);border:1px solid rgba(255,255,255,.06);border-radius:18px;padding:16px;box-shadow:0 10px 30px rgba(0,0,0,.25)}
+    .card h2{margin:4px 0 14px;font-size:20px}
+
+    input,select,button{padding:10px 12px;border-radius:12px;border:1px solid rgba(255,255,255,.12);background:#0b1226;color:var(--text)}
+    button{cursor:pointer}
+
+    table{width:100%;border-collapse:separate;border-spacing:0 10px}
+    thead th{font-size:12px;color:var(--muted);text-align:left;padding:0 10px}
+    tbody tr{background:#0b1226;border:1px solid rgba(255,255,255,.06)}
+    tbody td{padding:12px 10px}
+    tbody tr td:first-child{border-top-left-radius:12px;border-bottom-left-radius:12px}
+    tbody tr td:last-child{border-top-right-radius:12px;border-bottom-right-radius:12px}
+    .badge{font-size:11px;padding:4px 8px;border-radius:999px;border:1px solid rgba(255,255,255,.12);color:#cfe3ff;background:#0f1a33}
+
+    .stories{display:grid;grid-template-columns:repeat(3,1fr);gap:14px}
+    @media (max-width:980px){.stories{grid-template-columns:1fr}}
+    .story{display:flex;gap:12px}
+    .story img{width:110px;height:80px;object-fit:cover;border-radius:14px}
+    .story h3{margin:0;font-size:16px}
+    .story p{margin:4px 0 0;color:var(--muted);font-size:14px}
+
+    footer{border-top:1px solid rgba(255,255,255,.06);margin-top:30px}
+    footer .wrap{padding:18px 16px;display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:14px}
+
+    .tabs a{opacity:.8}
+    .tabs a.active{opacity:1;text-decoration:underline;text-underline-offset:6px}
+
+    .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+    @media (max-width:980px){.kpis{grid-template-columns:repeat(2,1fr)}}
+    .kpi{background:#0b1226;border:1px solid rgba(255,255,255,.06);border-radius:14px;padding:12px}
+    .kpi b{font-size:18px}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <nav>
+        <a class="brand" href="#inicio"><img src="logo.png" alt="Logo"/><b>Agenda del Aficionado</b></a>
+        <div class="menu tabs">
+          <a href="#inicio" data-tab>Inicio</a>
+          <a href="#analitica" data-tab>Avanzada</a>
+          <a href="#historias" data-tab>Historias</a>
+          <a class="cta" href="#suscripcion">Suscríbete</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero">
+      <h1 id="pageTitle">Dashboard del aficionado</h1>
+      <p>Resultados, calendario, clasificación y stats rápidas + página avanzada con predicciones y una zona de historias.</p>
+    </section>
+
+    <!-- =============== PAGINA 1: INICIO =============== -->
+    <section id="view-inicio" style="display:none">
+      <div class="grid">
+        <section class="card">
+          <h2>Calendario y resultados</h2>
+          <div style="display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:12px">
+            <input type="date" id="fDesde"/>
+            <input type="date" id="fHasta"/>
+            <input type="text" id="fComp" placeholder="Competición (LaLiga, UCL…)"/>
+            <input type="text" id="fQ" placeholder="Equipo o palabra clave"/>
+            <input type="text" id="fFav" placeholder="Tu equipo favorito"/>
+          </div>
+          <table>
+            <thead><tr><th>Fecha</th><th>Partido</th><th>Comp.</th><th>TV</th><th>Enlaces</th></tr></thead>
+            <tbody id="agendaRows"></tbody>
+          </table>
+          <div id="agendaEmpty" style="display:none;color:var(--muted)">No hay partidos con esos filtros.</div>
+        </section>
+
+        <aside>
+          <div class="card">
+            <h2>Clasificación (top 10)</h2>
+            <table>
+              <thead><tr><th>#</th><th>Equipo</th><th>Pts</th><th>GF</th><th>GC</th></tr></thead>
+              <tbody id="tablaRows"></tbody>
+            </table>
+          </div>
+
+          <div class="card" id="suscripcion">
+            <h2>Newsletter</h2>
+            <p style="color:var(--muted)">Agenda del finde + historia exclusiva (gratis).</p>
+            <form action="#" onsubmit="alert('Simulado. Conecta Mailchimp o Substack.');return false;">
+              <input type="email" placeholder="tu@email.com" required style="margin-bottom:8px"/>
+              <button class="cta" style="width:100%;border:none;border-radius:12px">Suscribirme</button>
+            </form>
+          </div>
+        </aside>
+      </div>
+
+      <section class="card">
+        <h2>Stats rápidas – <span id="favLabel">(elige tu equipo)</span></h2>
+        <div class="kpis" id="kpis"></div>
+      </section>
+    </section>
+
+    <!-- =============== PAGINA 2: AVANZADA =============== -->
+    <section id="view-analitica" style="display:none">
+      <div class="grid">
+        <section class="card">
+          <h2>Predicción de partido (simple)</h2>
+          <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+            <input id="selLocal" placeholder="Equipo local"/>
+            <input id="selVisit" placeholder="Equipo visitante"/>
+            <button id="btnPred">Calcular</button>
+          </div>
+          <div id="predOut" style="color:var(--muted)">Selecciona dos equipos para ver probabilidades.</div>
+        </section>
+        <aside>
+          <div class="card">
+            <h2>Tendencias</h2>
+            <ul id="tendencias" style="margin:0;padding-left:18px;color:var(--muted)"></ul>
+          </div>
+        </aside>
+      </div>
+
+      <section class="card">
+        <h2>Over/Under (estimación)</h2>
+        <div id="ouBox" style="color:var(--muted)">Añade datos o usa los de ejemplo para ver estimaciones de +1.5 / +2.5 goles.</div>
+      </section>
+    </section>
+
+    <!-- =============== PAGINA 3: HISTORIAS =============== -->
+    <section id="view-historias" style="display:none">
+      <section class="card">
+        <h2>Historias y noticias (Primera División)</h2>
+        <div class="stories" id="stories"></div>
+      </section>
+    </section>
+
+  </main>
+
+  <footer>
+    <div class="wrap"><div>© <span id="y"></span> Agenda del Aficionado</div><div><a href="#">Privacidad</a> · <a href="#">Cookies</a></div></div>
+  </footer>
+
+  <script>
+    // ======= CONFIG GENERAL =======
+    const TZ = 'Europe/Madrid';
+    const SHEET_CSV_URL = "PASTE_GOOGLE_SHEET_CSV_URL_HERE"; // calendario/resultados
+    const CLASIF_CSV_URL = "PASTE_STANDINGS_CSV_URL_HERE";  // columnas: pos, equipo, pts, gf, gc
+    const TEAMS_CSV_URL  = "PASTE_TEAMS_CSV_URL_HERE";       // columnas: equipo, fuerza, xg, xga, tiros, tiros_concedidos, goles, goles_contra
+
+    const HISTORIAS = [
+      {titulo:'El día que el Racing silenció Mestalla', resumen:'Una tarde de Copa que cambió la temporada.', imagen:'https://images.unsplash.com/photo-1522778119026-d647f0596c20?q=80&w=800&auto=format&fit=crop', url:'#'},
+      {titulo:'Juveniles a seguir en Primera', resumen:'Cinco nombres que están explotando.', imagen:'https://images.unsplash.com/photo-1486286701208-1d58e9338013?q=80&w=800&auto=format&fit=crop', url:'#'},
+      {titulo:'Bloque medio estilo Marcelino', resumen:'Transiciones rápidas low cost.', imagen:'https://images.unsplash.com/photo-1508098682722-e99c43a406b2?q=80&w=800&auto=format&fit=crop', url:'#'}
+    ];
+
+    const $ = s=>document.querySelector(s);
+    const $$ = s=>Array.from(document.querySelectorAll(s));
+    const fmt = d=> new Intl.DateTimeFormat('es-ES',{dateStyle:'medium', timeStyle:'short', timeZone:TZ}).format(d);
+
+    function saveFav(v){ if(v) localStorage.setItem('favTeam', v.trim()); }
+    function getFav(){ return localStorage.getItem('favTeam')||''; }
+
+    // ======= SIMPLE ROUTER (hash) =======
+    const routes = {inicio:'view-inicio', analitica:'view-analitica', historias:'view-historias'};
+    function setRoute(){
+      const hash = location.hash.replace('#','')||'inicio';
+      const id = routes[hash]||routes.inicio;
+      Object.values(routes).forEach(v=> document.getElementById(v).style.display='none');
+      document.getElementById(id).style.display='block';
+      $$('#header .tabs a');
+      $$('.tabs a').forEach(a=> a.classList.toggle('active', a.getAttribute('href')==='#'+hash));
+      const titles={inicio:'Dashboard del aficionado', analitica:'Datos avanzados y predicciones', historias:'Historias y noticias'};
+      document.getElementById('pageTitle').textContent = titles[hash]||titles.inicio;
+    }
+    window.addEventListener('hashchange', setRoute);
+
+    // ======= CSV PARSER (sin dependencias) =======
+    function parseCSV(text){
+      const out=[]; let i=0, cur='', row=[], inQ=false; const push=()=>{row.push(cur); out.push(row); row=[]; cur='';};
+      while(i<text.length){
+        const c=text[i];
+        if(c==='"'){ if(inQ && text[i+1]==='"'){cur+='"'; i++;} else inQ=!inQ; }
+        else if(c===',' && !inQ){ row.push(cur); cur=''; }
+        else if((c==='
+'||c==='
+') && !inQ){ if(cur!==''||row.length){ push(); } }
+        else cur+=c; i++;
+      }
+      if(cur!==''||row.length){ push(); }
+      return out.filter(r=>r.length>1);
+    }
+    const toObj=(h,r)=>{const o={}; h.forEach((k,i)=>o[k.trim().toLowerCase()]=(r[i]||'').trim()); return o;};
+
+    // ======= CARGA AGENDA =======
+    async function loadAgenda(){
+      const rowsEl = $('#agendaRows');
+      rowsEl.innerHTML = '<tr><td colspan="5" style="color:var(--muted)">Cargando…</td></tr>';
+      let data=[];
+      try{
+        if(!SHEET_CSV_URL || SHEET_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no configurado');
+        const res = await fetch(SHEET_CSV_URL); const csv = await res.text();
+        const rows = parseCSV(csv); const headers = rows.shift().map(x=>x.toLowerCase());
+        data = rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data = [
+          {fecha_iso:'2025-11-07 21:00', competicion:'LaLiga', local:'Valencia', visitante:'Racing', tv:'Movistar', enlace:'#'},
+          {fecha_iso:'2025-11-08 18:30', competicion:'Primera RFEF', local:'Córdoba', visitante:'Castellón', tv:'FEFtv', enlace:'#'},
+          {fecha_iso:'2025-11-09 20:00', competicion:'UCL', local:'Real Sociedad', visitante:'Benfica', tv:'Movistar', enlace:'#'}
+        ];
+      }
+      renderAgenda(data);
+    }
+
+    function renderAgenda(data){
+      const fav = $('#fFav').value.trim(); if(fav) saveFav(fav);
+      const q=$('#fQ').value.trim().toLowerCase(); const comp=$('#fComp').value.trim().toLowerCase();
+      const d1=$('#fDesde').value? new Date($('#fDesde').value+'T00:00:00'):null;
+      const d2=$('#fHasta').value? new Date($('#fHasta').value+'T23:59:59'):null;
+      let items=data.map(d=>({...d, fecha:new Date(d.fecha_iso.replace(' ','T')+':00')})).filter(x=>!isNaN(x.fecha)).sort((a,b)=>a.fecha-b.fecha);
+      items=items.filter(it=> (q? (it.local.toLowerCase().includes(q)||it.visitante.toLowerCase().includes(q)) : true)
+        && (comp? it.competicion.toLowerCase().includes(comp):true)
+        && (d1? it.fecha>=d1:true) && (d2? it.fecha<=d2:true));
+      const tbody=$('#agendaRows'); tbody.innerHTML='';
+      if(!items.length){ $('#agendaEmpty').style.display='block'; return;} $('#agendaEmpty').style.display='none';
+      for(const it of items){
+        const tr=document.createElement('tr');
+        const favTeam=getFav(); const isFav=favTeam && (it.local.toLowerCase().includes(favTeam.toLowerCase())||it.visitante.toLowerCase().includes(favTeam.toLowerCase()));
+        if(isFav) tr.style.borderLeft='2px solid var(--accent)';
+        tr.innerHTML = `<td>${fmt(it.fecha)}</td><td><b>${it.local}</b> vs <b>${it.visitante}</b></td><td><span class="badge">${it.competicion}</span></td><td>${it.tv||'-'}</td><td>${it.enlace?`<a href="${it.enlace}" rel="sponsored noopener" target="_blank">Streaming</a>`:''}</td>`;
+        tbody.appendChild(tr);
+      }
+    }
+
+    // ======= CLASIFICACION =======
+    async function loadTabla(){
+      const el=$('#tablaRows'); el.innerHTML='<tr><td colspan="5" style="color:var(--muted)">Cargando…</td></tr>';
+      let rows=[], headers=[];
+      try{
+        if(!CLASIF_CSV_URL || CLASIF_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no cfg');
+        const res=await fetch(CLASIF_CSV_URL); const csv=await res.text();
+        rows=parseCSV(csv); headers=rows.shift().map(x=>x.toLowerCase());
+      }catch(e){
+        rows=[[1,'Real Madrid',30,25,8],[2,'Girona',28,23,12],[3,'Barcelona',26,22,11],[4,'Athletic',24,18,10],[5,'Atlético',22,17,9]].map(r=>['pos','equipo','pts','gf','gc'].map((_,i)=>r[i].toString()));
+        headers=['pos','equipo','pts','gf','gc'];
+      }
+      const data=rows.map(r=>toObj(headers,r)).slice(0,10);
+      el.innerHTML='';
+      data.forEach(d=>{ const tr=document.createElement('tr'); tr.innerHTML=`<td>${d.pos}</td><td>${d.equipo}</td><td><b>${d.pts}</b></td><td>${d.gf}</td><td>${d.gc}</td>`; el.appendChild(tr); });
+    }
+
+    // ======= STATS RAPIDAS =======
+    async function loadTeamStats(){
+      const fav = getFav(); $('#favLabel').textContent = fav? fav : '(elige tu equipo)';
+      let data=[]; let headers=[];
+      try{
+        if(!TEAMS_CSV_URL || TEAMS_CSV_URL.startsWith('PASTE_')) throw new Error('CSV no cfg');
+        const res=await fetch(TEAMS_CSV_URL); const csv=await res.text(); const rows=parseCSV(csv); headers=rows.shift().map(x=>x.toLowerCase()); data=rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data=[
+          {equipo:'Valencia', fuerza:'62', xg:'1.35', xga:'1.22', tiros:'11.0', tiros_concedidos:'12.3', goles:'1.2', goles_contra:'1.1'},
+          {equipo:'Racing', fuerza:'58', xg:'1.20', xga:'1.30', tiros:'10.1', tiros_concedidos:'13.0', goles:'1.1', goles_contra:'1.3'},
+          {equipo:'Real Madrid', fuerza:'85', xg:'2.00', xga:'0.85', tiros:'17.5', tiros_concedidos:'8.9', goles:'2.3', goles_contra:'0.8'}
+        ];
+      }
+      const team = fav? (data.find(d=>d.equipo.toLowerCase().includes(fav.toLowerCase()))||data[0]) : data[0];
+      const kpis=[
+        {t:'Fuerza (0-100)', v:team.fuerza},
+        {t:'xG a favor', v:team.xg},
+        {t:'xG en contra', v:team.xga},
+        {t:'Tiros / Tiros recibidos', v:`${team.tiros} / ${team.tiros_concedidos}`}
+      ];
+      const box=$('#kpis'); box.innerHTML='';
+      kpis.forEach(k=>{ const div=document.createElement('div'); div.className='kpi'; div.innerHTML=`<div>${k.t}</div><b>${k.v}</b>`; box.appendChild(div); });
+    }
+
+    // ======= AVANZADA: PREDICCION SIMPLE =======
+    function elo2prob(f1,f2){ // conversión simple de fuerza a prob
+      const e1 = 1/(1+Math.pow(10,((f2-f1)/30))); // 30 como factor ad hoc
+      const e2 = 1-e1; const draw = 0.22; // empate fijo aproximado
+      return {loc:(1-draw)*e1, emp:draw, vis:(1-draw)*e2};
+    }
+
+    async function predict(){
+      const l=$('#selLocal').value.trim(); const v=$('#selVisit').value.trim(); if(!l||!v){ $('#predOut').textContent='Escribe ambos equipos.'; return; }
+      let data=[]; try{
+        if(!TEAMS_CSV_URL || TEAMS_CSV_URL.startsWith('PASTE_')) throw new Error('no cfg');
+        const res=await fetch(TEAMS_CSV_URL); const csv=await res.text(); const rows=parseCSV(csv); const headers=rows.shift().map(x=>x.toLowerCase()); data=rows.map(r=>toObj(headers,r));
+      }catch(e){
+        data=[{equipo:'Valencia', fuerza:'62'},{equipo:'Racing', fuerza:'58'},{equipo:'Real Madrid', fuerza:'85'},{equipo:'Barcelona', fuerza:'82'}];
+      }
+      const f1=(data.find(x=>x.equipo.toLowerCase().includes(l.toLowerCase()))||{fuerza:60}).fuerza;
+      const f2=(data.find(x=>x.equipo.toLowerCase().includes(v.toLowerCase()))||{fuerza:60}).fuerza;
+      const {loc,emp,vis}=elo2prob(+f1,+f2);
+      $('#predOut').innerHTML = `<b>${l}</b> vs <b>${v}</b><br/>Victoria local: ${(loc*100).toFixed(1)}% · Empate: ${(emp*100).toFixed(1)}% · Victoria visitante: ${(vis*100).toFixed(1)}%`;
+      $('#ouBox').textContent = `Estimación orientativa: +1.5 goles ${( (0.65)*100 ).toFixed(0)}% · +2.5 goles ${( (0.52)*100 ).toFixed(0)}% (ajusta con tus datos).`;
+    }
+
+    // ======= HISTORIAS =======
+    function renderHistorias(){
+      const box=$('#stories'); box.innerHTML='';
+      HISTORIAS.forEach(h=>{ const a=document.createElement('a'); a.className='story'; a.href=h.url; a.innerHTML=`<img loading="lazy" src="${h.imagen}" alt="${h.titulo}"/><div><h3>${h.titulo}</h3><p>${h.resumen}</p></div>`; box.appendChild(a); });
+    }
+
+    // Listeners
+    ['fDesde','fHasta','fComp','fQ','fFav'].forEach(id=>{
+      document.addEventListener('input', (e)=>{ if(e.target.id===id){ if(id==='fFav') saveFav($('#fFav').value); loadAgenda(); loadTeamStats(); }});
+    });
+    $('#btnPred')?.addEventListener('click', predict);
+
+    // Init
+    (function(){
+      document.getElementById('y').textContent = new Date().getFullYear();
+      const fav=getFav(); if(fav) $('#fFav') && ($('#fFav').value=fav);
+      setRoute();
+      loadAgenda();
+      loadTabla();
+      loadTeamStats();
+      renderHistorias();
+    })();
+  </script>
+</body>
+</html>
